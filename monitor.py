@@ -17,7 +17,7 @@ TARGET_VESSELS = [
 ]
 
 LOST_THRESHOLD_MINUTES = 30
-MAP_URL = "https://giamsatnaovet.com:5103/map?projectIds=163&onlyRunning=false"
+MAP_URL = "https://giamsatnaovet.com:5106/map?projectIds=163&onlyRunning=false"
 LOGIN_URL = "https://giamsatnaovet.com/api/login"
 
 
