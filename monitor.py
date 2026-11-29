@@ -1,12 +1,10 @@
 import os
-import json
 from datetime import datetime, timezone
 import requests
 
 TG_BOT_TOKEN = os.environ.get("TG_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "").strip()
-AIS_USER = os.environ.get("AIS_USER", "").strip()
-AIS_PASS = os.environ.get("AIS_PASS", "").strip()
+AIS_BEARER_TOKEN = os.environ.get("AIS_BEARER_TOKEN", "").strip()
 
 TARGET_VESSELS = [
     "SG.10817",
@@ -18,7 +16,15 @@ TARGET_VESSELS = [
 
 LOST_THRESHOLD_MINUTES = 30
 MAP_URL = "https://giamsatnaovet.com:5106/api/project-atons/map?projectIds=163&onlyRunning=true"
-LOGIN_URL = "https://giamsatnaovet.com/api/login"
+
+
+def build_auth_header(raw_token: str) -> str:
+    token = (raw_token or "").strip()
+    if not token:
+        return ""
+    if token.lower().startswith("bearer "):
+        return token
+    return f"Bearer {token}"
 
 
 def send_telegram(message: str):
@@ -36,22 +42,17 @@ def send_telegram(message: str):
 
 
 def fetch_map_items():
+    auth_header = build_auth_header(AIS_BEARER_TOKEN)
+    if not auth_header:
+        raise RuntimeError("Thiếu biến môi trường AIS_BEARER_TOKEN")
+
     session = requests.Session()
     session.headers.update({
         "User-Agent": "Mozilla/5.0",
         "Referer": "https://giamsatnaovet.com/",
         "Accept": "application/json, text/plain, */*",
+        "Authorization": auth_header,
     })
-
-    if AIS_USER and AIS_PASS:
-        try:
-            session.post(
-                LOGIN_URL,
-                json={"username": AIS_USER, "password": AIS_PASS},
-                timeout=20,
-            )
-        except Exception as e:
-            print(f"Cảnh báo khi đăng nhập: {e}")
 
     resp = session.get(MAP_URL, timeout=25)
     resp.raise_for_status()
@@ -101,6 +102,7 @@ def match_target_vessel(item: dict):
 
 def main():
     items = fetch_map_items()
+    print(f"Đã lấy {len(items)} bản ghi từ MAP_URL.")
     now_utc = datetime.now(timezone.utc)
     alerts = []
 
