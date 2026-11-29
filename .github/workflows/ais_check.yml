@@ -20,6 +20,14 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
+      - name: Cache V1-V4 vessel state
+        uses: actions/cache@v4
+        with:
+          path: zone_state.json
+          key: ais-v1-v4-state-${{ github.run_id }}
+          restore-keys: |
+            ais-v1-v4-state-
+
       - name: Run AIS monitor
         env:
           AIS_USER: ${{ secrets.AIS_USER }}
