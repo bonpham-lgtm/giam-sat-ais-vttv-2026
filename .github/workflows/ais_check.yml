@@ -24,6 +24,7 @@ jobs:
         env:
           AIS_USER: ${{ secrets.AIS_USER }}
           AIS_PASS: ${{ secrets.AIS_PASS }}
+          AIS_BEARER_TOKEN: ${{ secrets.AIS_BEARER_TOKEN }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: python monitor.py
